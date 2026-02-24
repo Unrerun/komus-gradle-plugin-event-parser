@@ -35,7 +35,7 @@ public class EventProcessingSteps {
 
         // Создаем EventProcessor и загружаем события из файла ресурсов
         EventProcessor eventProcessor = new EventProcessor();
-        eventProcessor.loadEventsFromFile("eventsExample/events.json");
+        eventProcessor.loadEventsFromFile("events.json");
 
         // Находим событие с указанным actionType через EventProcessor
         currentEvent = eventProcessor.findEventByActionType(actionType);
