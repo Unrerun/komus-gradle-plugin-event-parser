@@ -12,9 +12,9 @@ public class EventService {
     private static final String HTTP_ENDPOINT = "http://localhost:8080/api/events";
 
     private final Gson gson;
-    private final HttpService httpService;
-    private final DatabaseService databaseService;
-    private final KafkaService kafkaService;
+    private final ServiceInterface httpService;
+    private final ServiceInterface databaseService;
+    private final ServiceInterface kafkaService;
 
     public EventService() {
         this.gson = new Gson();
@@ -23,7 +23,7 @@ public class EventService {
         this.kafkaService = new KafkaServiceImpl();
     }
 
-    public EventService(HttpService httpService, DatabaseService databaseService, KafkaService kafkaService) {
+    public EventService(ServiceInterface httpService, ServiceInterface databaseService, ServiceInterface kafkaService) {
         this.gson = new Gson();
         this.httpService = httpService;
         this.databaseService = databaseService;
@@ -55,15 +55,15 @@ public class EventService {
         }
     }
 
-    public HttpService getHttpService() {
+    public ServiceInterface getHttpService() {
         return httpService;
     }
 
-    public DatabaseService getDatabaseService() {
+    public ServiceInterface getDatabaseService() {
         return databaseService;
     }
 
-    public KafkaService getKafkaService() {
+    public ServiceInterface getKafkaService() {
         return kafkaService;
     }
 }

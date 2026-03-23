@@ -44,7 +44,7 @@ public class EventProcessor {
     }
 
 
-    public void processEvent(Event event, HttpService httpService, DatabaseService dbService, KafkaService kafkaService) {
+    public void processEvent(Event event, ServiceInterface httpService, ServiceInterface dbService, ServiceInterface kafkaService) {
         try {
             switch (event.getActionType()) {
                 case "HTTP":
@@ -70,7 +70,7 @@ public class EventProcessor {
      * @param event       событие
      * @param httpService HTTP сервис
      */
-    private void processHttpEvent(Event event, HttpService httpService) throws IOException {
+    private void processHttpEvent(Event event, ServiceInterface httpService) throws IOException {
         logger.debug("Processing HTTP event: {}", event);
         httpService.sendEvent(event);
     }
@@ -81,7 +81,7 @@ public class EventProcessor {
      * @param event     событие
      * @param dbService База данных
      */
-    private void processDbEvent(Event event, DatabaseService dbService) {
+    private void processDbEvent(Event event, ServiceInterface dbService) {
         logger.debug("Processing DB event: {}", event);
         dbService.saveEvent(event);
     }
@@ -92,7 +92,7 @@ public class EventProcessor {
      * @param event        событие
      * @param kafkaService Kafka сервис
      */
-    private void processKafkaEvent(Event event, KafkaService kafkaService) {
+    private void processKafkaEvent(Event event, ServiceInterface kafkaService) throws IOException {
         logger.debug("Processing Kafka event: {}", event);
         kafkaService.sendEvent(event);
     }
