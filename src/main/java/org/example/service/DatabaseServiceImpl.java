@@ -12,13 +12,14 @@ import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.List;
 import java.util.Map;
 
 /**
  * Реализация сервиса работы с базой данных.
  * Использует H2 in-memory базу данных для хранения событий.
  */
-public class DatabaseServiceImpl implements DatabaseService {
+public class DatabaseServiceImpl implements ServiceInterface {
     private static final Logger logger = LogManager.getLogger(DatabaseServiceImpl.class);
     private static final String JDBC_URL = "jdbc:h2:mem:testdb";
     private static final String JDBC_USER = "sa";
@@ -128,5 +129,53 @@ public class DatabaseServiceImpl implements DatabaseService {
         } catch (SQLException e) {
             logger.error("Error closing database connection", e);
         }
+    }
+
+    @Override
+    public void reset() {
+        try {
+            // Удаляем все события из базы данных
+            String sql = "DELETE FROM events";
+            try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+                stmt.executeUpdate();
+            }
+            logger.info("Database: All events deleted");
+        } catch (SQLException e) {
+            logger.error("Error resetting database", e);
+            throw new RuntimeException("Ошибка при сбросе базы данных", e);
+        }
+    }
+
+    @Override
+    public void processEvent(Event event) {
+        saveEvent(event);
+    }
+
+    @Override
+    public int getProcessedCount() {
+        return getEventCount();
+    }
+
+    @Override
+    public boolean wasProcessed(int id) {
+        return getEvent(id) != null;
+    }
+
+    @Override
+    public void sendEvent(Event event) {
+        // Для базы данных операция sendEvent не применима
+        throw new UnsupportedOperationException("Метод sendEvent не поддерживается в DatabaseServiceImpl");
+    }
+
+    @Override
+    public String getEndpoint() {
+        // Для базы данных операция getEndpoint не применима
+        throw new UnsupportedOperationException("Метод getEndpoint не поддерживается в DatabaseServiceImpl");
+    }
+
+    @Override
+    public List<String> getMessages() {
+        // Для базы данных операция getMessages не применима
+        throw new UnsupportedOperationException("Метод getMessages не поддерживается в DatabaseServiceImpl");
     }
 }

@@ -4,6 +4,7 @@ package org.example.steps;
 import io.cucumber.java.ru.Дано;
 import io.cucumber.java.ru.Когда;
 import io.cucumber.java.ru.То;
+import org.example.di.ServiceContainer;
 import org.example.mocks.MockDatabaseService;
 import org.example.mocks.MockHttpService;
 import org.example.mocks.MockKafkaService;
@@ -17,6 +18,7 @@ import java.sql.SQLException;
 import static org.junit.Assert.*;
 
 public class EventProcessingSteps {
+    private ServiceContainer serviceContainer = ServiceContainer.getInstance();
     private MockHttpService mockHttpService;
     private MockDatabaseService mockDatabaseService;
     private MockKafkaService mockKafkaService;
@@ -25,13 +27,25 @@ public class EventProcessingSteps {
 
     @Дано("событие с actionType {string}")
     public void anEventWithActionType(String actionType) throws IOException {
-        // Инициализируем заглушки
-        mockHttpService = new MockHttpService();
-        mockDatabaseService = new MockDatabaseService();
-        mockKafkaService = new MockKafkaService();
+        // Инициализируем сервис через общий метод initService
+        serviceContainer.initService(actionType);
 
-        // Создаем EventService с заглушками
-        eventService = new EventService(mockHttpService, mockDatabaseService, mockKafkaService);
+        // Получаем ссылку только на инициализированный сервис
+        switch (actionType) {
+            case "HTTP":
+                mockHttpService = serviceContainer.getMockHttpService();
+                break;
+            case "DB":
+                mockDatabaseService = serviceContainer.getMockDatabaseService();
+                break;
+            case "KAFKA":
+                mockKafkaService = serviceContainer.getMockKafkaService();
+                break;
+            default:
+                throw new IllegalArgumentException("Неизвестный actionType: " + actionType);
+        }
+
+        eventService = serviceContainer.getEventService();
 
         // Создаем EventProcessor и загружаем события из файла ресурсов
         EventProcessor eventProcessor = new EventProcessor();

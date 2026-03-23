@@ -1,0 +1,37 @@
+[
+  {
+    "id": 1,
+    "eventName": "User Registration",
+    "timestamp": "2024-01-15T10:30:00Z",
+    "actionType": "HTTP",
+    "payload": {
+      "userId": "user_123",
+      "email": "test@example.com",
+      "status": "active"
+    }
+  },
+  {
+    "id": 2,
+    "eventName": "Payment Processed",
+    "timestamp": "2024-01-15T11:45:00Z",
+    "actionType": "DB",
+    "payload": {
+      "transactionId": "txn_789",
+      "amount": 99.99,
+      "currency": "USD",
+      "status": "completed"
+    }
+  },
+  {
+    "id": 3,
+    "eventName": "Order Shipped",
+    "timestamp": "2024-01-15T14:20:00Z",
+    "actionType": "KAFKA",
+    "payload": {
+      "orderId": "ord_456",
+      "shippingMethod": "express",
+      "trackingNumber": "TRK789012345",
+      "estimatedDelivery": "2024-01-18"
+    }
+  }
+]

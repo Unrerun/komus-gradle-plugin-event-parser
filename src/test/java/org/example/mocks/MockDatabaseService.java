@@ -5,20 +5,22 @@ import com.google.gson.reflect.TypeToken;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.example.model.Event;
-import org.example.service.DatabaseService;
+import org.example.service.ServiceInterface;
 
+import java.io.IOException;
 import java.lang.reflect.Type;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.List;
 import java.util.Map;
 
 /**
  * Заглушка для тестирования базы данных, использующая H2 in-memory базу данных
  */
-public class MockDatabaseService implements DatabaseService {
+public class MockDatabaseService implements ServiceInterface, MockInterface {
     private static final Logger logger = LogManager.getLogger(MockDatabaseService.class);
     private static final String JDBC_URL = "jdbc:h2:mem:testdb";
     private static final String JDBC_USER = "sa";
@@ -129,5 +131,53 @@ public class MockDatabaseService implements DatabaseService {
         } catch (SQLException e) {
             logger.error("Ошибка при закрытии соединения с базой данных: " + e.getMessage());
         }
+    }
+
+    @Override
+    public void reset() {
+        try {
+            // Удаляем все события из базы данных
+            String sql = "DELETE FROM events";
+            try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+                stmt.executeUpdate();
+            }
+            logger.info("Mock DB: База данных сброшена в начальное состояние");
+        } catch (SQLException e) {
+            logger.error("Ошибка при сбросе базы данных: " + e.getMessage());
+            throw new RuntimeException("Ошибка при сбросе базы данных", e);
+        }
+    }
+
+    @Override
+    public void processEvent(Event event) {
+        saveEvent(event);
+    }
+
+    @Override
+    public int getProcessedCount() {
+        return getEventCount();
+    }
+
+    @Override
+    public boolean wasProcessed(int id) {
+        return getEvent(id) != null;
+    }
+
+    @Override
+    public void sendEvent(Event event) {
+        // Для базы данных операция sendEvent не применима
+        throw new UnsupportedOperationException("Метод sendEvent не поддерживается в MockDatabaseService");
+    }
+
+    @Override
+    public String getEndpoint() {
+        // Для базы данных операция getEndpoint не применима
+        throw new UnsupportedOperationException("Метод getEndpoint не поддерживается в MockDatabaseService");
+    }
+
+    @Override
+    public List<String> getMessages() {
+        // Для базы данных операция getMessages не применима
+        throw new UnsupportedOperationException("Метод getMessages не поддерживается в MockDatabaseService");
     }
 }

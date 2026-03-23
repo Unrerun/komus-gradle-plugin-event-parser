@@ -8,9 +8,10 @@ import com.google.gson.Gson;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.example.model.Event;
-import org.example.service.HttpService;
 import org.example.service.HttpServiceImpl;
+import org.example.service.ServiceInterface;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -21,7 +22,7 @@ import static com.github.tomakehurst.wiremock.client.WireMock.*;
  * Заглушка с реализацией WireMock, использующая HttpServiceImpl для отправки запросов
  */
 
-public class MockHttpService implements HttpService {
+public class MockHttpService implements ServiceInterface, MockInterface {
     private static final Logger logger = LogManager.getLogger(MockHttpService.class);
     private static final String EVENTS_PATH = "/api/events";
     private final WireMockServer wireMockServer;
@@ -94,5 +95,56 @@ public class MockHttpService implements HttpService {
 
     public List<Event> getReceivedEvents() {
         return new ArrayList<>(receivedEvents);
+    }
+
+    @Override
+    public void reset() {
+        receivedEvents.clear();
+        wireMockServer.resetAll();
+        setupStub();
+        logger.info("Mock HTTP: Сервис сброшен в начальное состояние");
+    }
+
+    @Override
+    public void processEvent(Event event) {
+        try {
+            sendEvent(event);
+        } catch (Exception e) {
+            throw new RuntimeException("Ошибка при отправке события", e);
+        }
+    }
+
+    @Override
+    public int getProcessedCount() {
+        return getRequestCount();
+    }
+
+    @Override
+    public boolean wasProcessed(int id) {
+        return wasEventReceived(id);
+    }
+
+    @Override
+    public void saveEvent(Event event) {
+        // Для HTTP сервиса операция saveEvent не применима
+        throw new UnsupportedOperationException("Метод saveEvent не поддерживается в MockHttpService");
+    }
+
+    @Override
+    public Event getEvent(int id) {
+        // Для HTTP сервиса операция getEvent не применима
+        throw new UnsupportedOperationException("Метод getEvent не поддерживается в MockHttpService");
+    }
+
+    @Override
+    public int getEventCount() {
+        // Для HTTP сервиса операция getEventCount не применима
+        throw new UnsupportedOperationException("Метод getEventCount не поддерживается в MockHttpService");
+    }
+
+    @Override
+    public List<String> getMessages() {
+        // Для HTTP сервиса операция getMessages не применима
+        throw new UnsupportedOperationException("Метод getMessages не поддерживается в MockHttpService");
     }
 }
